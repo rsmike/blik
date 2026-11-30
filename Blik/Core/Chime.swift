@@ -1,17 +1,22 @@
 import AppKit
 
-/// The two sounds of a focus session: a rising pair of notes when it starts,
-/// the same pair falling when it ends. Synthesised, so there are no sound files to ship.
+/// Blik's sounds. A focus session has two: a rising pair of notes when it starts, the same pair
+/// falling when it ends. The timer has one for when its time is up: three rising notes, played
+/// twice, so it is not mistaken for either. Synthesised, so there are no sound files to ship.
 enum Chime {
-    case on, off
+    case on, off, timeUp
 
     private static let low = 659.25   // E5
     private static let high = 987.77  // B5, a fifth above
+    private static let top = 1318.51  // E6, the octave
+    /// A note that is not played: a gap one note long.
+    private static let rest = 0.0
 
     private static let sounds: [Chime: NSSound] = {
         var result: [Chime: NSSound] = [:]
         result[.on] = NSSound(data: wave(notes: [low, high]))
         result[.off] = NSSound(data: wave(notes: [high, low]))
+        result[.timeUp] = NSSound(data: wave(notes: [low, high, top, rest, low, high, top]))
         return result
     }()
 
@@ -22,13 +27,13 @@ enum Chime {
     }
 
     static let sampleRate = 44_100.0
-    /// Seconds between the two notes, and how long the whole chime rings.
+    /// Seconds from one note to the next, and how long the last one is left to ring.
     private static let spacing = 0.13
-    private static let length = 1.1
+    private static let ring = 0.97
 
     /// One sample of a soft mallet note `t` seconds after it is struck.
     private static func note(_ frequency: Double, _ t: Double) -> Double {
-        guard t >= 0 else { return 0 }
+        guard t >= 0, frequency > 0 else { return 0 }
         let turn = 2 * Double.pi * frequency * t
         let attack = 1 - exp(-t / 0.004)
         let body = sin(turn) * exp(-t / 0.28)
@@ -38,7 +43,8 @@ enum Chime {
 
     /// The samples of a chime, in -1...1.
     static func samples(notes: [Double]) -> [Double] {
-        let count = Int(length * sampleRate)
+        let length = Double(notes.count - 1) * spacing + ring
+        let count = Int((length * sampleRate).rounded())
         return (0..<count).map { index in
             let t = Double(index) / sampleRate
             var value = 0.0

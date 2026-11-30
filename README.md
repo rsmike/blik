@@ -1,7 +1,7 @@
 # Blik
 
 A tiny macOS menu bar app that reminds you to blink, fix your posture and take a proper break
-(look away, water, stretch, something off-screen), with a simple focus timer built in.
+(look away, water, stretch, something off-screen), with a focus timer and a plain timer built in.
 No Dock icon, no windows - only the pop-up under the eye icon.
 
 ## Run it
@@ -105,6 +105,20 @@ under "Focus" in the pop-up. A shortcut has to include Control or Command.
 - Toasts never overlap. One that arrives while another is playing waits for it to finish, so
   "focus off." is followed by the rest break, not covered by it.
 
+## Timer
+
+A plain timer for anything else: type a number of minutes (1 to 999) next to "Timer" in the
+pop-up and press Start or Enter. The pop-up offers the same length again next time.
+
+- While it runs, the menu bar shows the time left on a blue badge. A focus session running at
+  the same time keeps its red badge, and the two sit side by side.
+- When the time is up a chime plays (three rising notes, twice) and a toast drops from the
+  notch ("time's up."), with the dim of a reminder. "Cancel" stops the timer without either.
+- The timer has no say in the reminders, and "Pause for today" does not stop it.
+- If a rest break is on screen when the time is up, the chime still plays on time and the toast
+  waits until the break is answered.
+- A timer the Mac slept through says so when it wakes. Quitting Blik drops it.
+
 ## Layout
 
 ```
@@ -115,8 +129,9 @@ Blik/
     AppSettings.swift        persisted settings (UserDefaults)
     Scheduler.swift          when things fire: intervals, pause, snooze, focus, idle and sleep handling
     Focus.swift              the focus session and its countdown
+    Timer.swift              the plain timer
     HotKey.swift             the system-wide shortcut
-    Chime.swift              the start and stop sounds, synthesised
+    Chime.swift              the focus and timer sounds, synthesised
     Toast.swift              what a notch toast says and how long it stays
     Day.swift                the 5 AM day boundary, which activities were done today
     Motion.swift             easing and timing helpers

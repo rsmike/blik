@@ -20,6 +20,8 @@ struct SettingsView: View {
             Divider()
             FocusSection()
             Divider()
+            TimerSection()
+            Divider()
             options
             Divider()
             footer
@@ -176,6 +178,81 @@ private struct FocusSection: View {
                 HotKeyRecorder()
             }
         }
+    }
+}
+
+/// The timer: type a number of minutes and start it, with the button or with Enter.
+private struct TimerSection: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var timer: CountdownTimer
+
+    /// The minutes as typed. Kept as text so that Start reads what is in the field right now,
+    /// whether or not the field has finished editing.
+    @State private var entry = ""
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "hourglass")
+                .font(.system(size: 14, weight: .medium))
+                .frame(width: 30, height: 30)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color.primary.opacity(0.08))
+                )
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "Timer")
+                    .font(.system(size: 13, weight: .semibold))
+                Text(verbatim: timer.remaining.map { FocusSession.clock($0) + " left" } ?? "Chimes when done")
+                    .font(.system(size: 11))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer(minLength: 4)
+
+            HStack(spacing: 5) {
+                TextField("Minutes", text: $entry)
+                    .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .multilineTextAlignment(.trailing)
+                    .monospacedDigit()
+                    .frame(width: 40)
+                    .disabled(timer.isRunning)
+                    .onSubmit(start)
+                    .onChange(of: entry) { _, typed in
+                        // Digits only, and no more of them than the longest timer has.
+                        let digits = String(typed.filter { ("0"..."9").contains($0) }.prefix(String(CountdownTimer.longest).count))
+                        if digits != typed {
+                            entry = digits
+                        }
+                    }
+                Text(verbatim: "min")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+
+            if timer.isRunning {
+                Button("Cancel") {
+                    timer.cancel()
+                }
+                .controlSize(.small)
+            } else {
+                Button("Start", action: start)
+                    .controlSize(.small)
+                    .disabled(CountdownTimer.minutes(from: entry) == nil)
+            }
+        }
+        .onAppear {
+            entry = String(settings.timerMinutes)
+        }
+    }
+
+    private func start() {
+        guard !timer.isRunning, let minutes = CountdownTimer.minutes(from: entry) else { return }
+        settings.timerMinutes = minutes
+        timer.start(minutes: minutes)
     }
 }
 

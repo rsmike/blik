@@ -17,6 +17,9 @@ struct ToastSpec {
     /// Whether every display dims while the toast is up, so it is noticed on whichever one
     /// you are looking at. For reminders; a toast you asked for with a key does not need it.
     var dims = false
+    /// Whether the toast leaves a rest break that is on screen alone and plays once the break
+    /// has been answered. For news that will keep; other toasts take the break down.
+    var keepsRest = false
 
     /// A beat of bare cursor after the last backspace, before the pill closes.
     private static let beat = 0.2
@@ -35,4 +38,6 @@ struct ToastSpec {
 
     static let focusOn = ToastSpec(icon: .symbol("timer"), text: "focus on.", open: 2.4)
     static let focusOff = ToastSpec(icon: .symbol("checkmark"), text: "focus off.", open: 2.4)
+    /// The timer has run out. Nobody pressed a key for this one, so it dims like a reminder.
+    static let timeUp = ToastSpec(icon: .symbol("bell"), text: "time's up.", open: 3, dims: true, keepsRest: true)
 }

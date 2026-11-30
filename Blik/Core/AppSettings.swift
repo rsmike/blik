@@ -43,6 +43,11 @@ final class AppSettings: ObservableObject {
 
     static let focusOptions = [10, 15, 20, 25, 30, 45, 50, 60, 90]
 
+    /// The length the timer was last set to, in minutes. The pop-up offers it again next time.
+    @Published var timerMinutes: Int {
+        didSet { UserDefaults.standard.set(timerMinutes, forKey: "timerMinutes") }
+    }
+
     /// The system-wide shortcut that starts and stops a focus session; nil for none.
     @Published var focusHotKey: HotKeyCombo? {
         didSet {
@@ -65,6 +70,7 @@ final class AppSettings: ObservableObject {
         dimScreen = defaults.object(forKey: "dimScreen") as? Bool ?? true
         activitiesText = defaults.string(forKey: "activities") ?? Self.defaultActivities
         focusMinutes = defaults.object(forKey: "focusMinutes") as? Int ?? 25
+        timerMinutes = defaults.object(forKey: "timerMinutes") as? Int ?? 10
         if let stored = defaults.dictionary(forKey: "focusHotKey") {
             focusHotKey = HotKeyCombo(stored: stored)
         } else {

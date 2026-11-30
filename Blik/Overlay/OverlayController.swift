@@ -45,7 +45,8 @@ final class OverlayController {
     private var showing: Showing?
     private var panels: [NSPanel] = []
     private var token = 0
-    /// A toast that arrived while another was playing. Toasts never overlap: it plays next.
+    /// A toast that arrived while another was playing, or during a rest break it leaves alone.
+    /// Toasts never overlap: it plays next.
     private var waiting: ToastSpec?
     /// The rest card, while a break is up.
     private weak var restCard: KeyPanel?
@@ -92,10 +93,11 @@ final class OverlayController {
         }
     }
 
-    /// Plays a toast. One that arrives while another is playing waits for it to finish;
-    /// one that arrives during a rest break takes the break down.
+    /// Plays a toast. One that arrives while another is playing waits for it to finish. One that
+    /// arrives during a rest break takes the break down, unless it is the kind that keeps:
+    /// that one waits for the break to be answered.
     func show(_ toast: ToastSpec) {
-        if showing == .toast {
+        if showing == .toast || (showing == .rest && toast.keepsRest) {
             waiting = toast
             return
         }

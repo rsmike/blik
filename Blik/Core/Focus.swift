@@ -19,8 +19,8 @@ final class FocusSession: ObservableObject {
 
     var isActive: Bool { endsAt != nil }
 
-    /// The countdown as the menu bar shows it: minutes and seconds.
-    static func clock(_ seconds: Int) -> String {
+    /// A countdown as the menu bar shows it: minutes and seconds.
+    nonisolated static func clock(_ seconds: Int) -> String {
         String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
 
