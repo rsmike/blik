@@ -12,10 +12,12 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             Divider()
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
                 ForEach(ReminderKind.allCases) { kind in
                     ReminderRow(kind: kind)
                 }
+                // The rest break's own setting: rest is the last row, so this sits right under it.
+                activitiesField
             }
             Divider()
             FocusSection()
@@ -55,7 +57,6 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             optionRow("Dim screen during reminders", isOn: $settings.dimScreen)
             optionRow("Launch at login", isOn: launchBinding)
-            activitiesField
         }
     }
 
