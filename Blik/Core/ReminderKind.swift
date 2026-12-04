@@ -41,11 +41,13 @@ enum ReminderKind: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The intervals the pop-up offers, in minutes. Blink: every minute up to 10, then 12, 15,
+    /// 20, 25 and 30. Posture: every 5 from 5 to 45. Rest: every 5 from 30 to 90.
     var intervalOptions: [Int] {
         switch self {
-        case .blink: return [1, 2, 3, 5, 10, 15, 20, 30]
-        case .posture: return [5, 10, 15, 20, 30, 45, 60, 90]
-        case .rest: return [15, 20, 30, 45, 60, 90, 120]
+        case .blink: return Array(1...10) + [12, 15, 20, 25, 30]
+        case .posture: return Array(stride(from: 5, through: 45, by: 5))
+        case .rest: return Array(stride(from: 30, through: 90, by: 5))
         }
     }
 
